@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B2B Trend Scout Report</title>
+<style>
+  :root { --primary: #1a1a2e; --accent: #e94560; --success: #27ae60; --warn: #f5a623; --bg: #f8f9fa; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: #333; line-height: 1.6; }
+  .container { max-width: 960px; margin: 0 auto; padding: 20px; }
+  .header { background: var(--primary); color: white; padding: 24px 30px; border-radius: 12px; margin-bottom: 20px; }
+  .header h1 { font-size: 22px; }
+  .header .meta { font-size: 13px; color: #aaa; margin-top: 6px; }
+  .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .opportunity { border-left: 4px solid; border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; background: white; }
+  .opportunity.high { border-color: #27ae60; }
+  .opportunity.medium { border-color: #f5a623; }
+  .opportunity.low { border-color: #e94560; }
+  .opp-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .opp-header h3 { font-size: 16px; }
+  .score-badge { padding: 4px 12px; border-radius: 16px; font-weight: bold; font-size: 14px; }
+  .score-badge.high { background: #d4edda; color: #155724; }
+  .score-badge.medium { background: #fff3cd; color: #856404; }
+  .score-badge.low { background: #f8d7da; color: #721c24; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-right: 4px; }
+  .tag-signal { background: #e3f2fd; color: #1565c0; }
+  .tag-motive { background: #f3e5f5; color: #7b1fa2; }
+  .tag-product { background: #e8f5e9; color: #2e7d32; }
+  .tag-risk { background: #fce4ec; color: #c62828; }
+  .field { margin-bottom: 8px; }
+  .field-label { font-size: 12px; color: #666; font-weight: 500; }
+  .field-value { font-size: 14px; }
+  .section-title { font-size: 18px; font-weight: bold; margin: 20px 0 10px; color: var(--primary); border-bottom: 2px solid var(--accent); padding-bottom: 6px; }
+  .summary-stats { display: flex; gap: 16px; margin-bottom: 16px; }
+  .stat { flex: 1; text-align: center; padding: 12px; background: white; border-radius: 8px; }
+  .stat .num { font-size: 28px; font-weight: bold; }
+  .stat .label { font-size: 12px; color: #666; }
+  .data-gap { background: #fff3cd; border-radius: 6px; padding: 8px 12px; margin-top: 8px; font-size: 13px; color: #856404; }
+  .next-step { background: #e3f2fd; border-radius: 6px; padding: 8px 12px; margin-top: 8px; font-size: 13px; }
+  .footer { text-align: center; padding: 20px; color: #aaa; font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #eee; }
+  th { background: var(--primary); color: white; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>B2B Trend Scout 每日选品雷达</h1>
+    <div class="meta">日期：{DATE} | 市场：{MARKET} | 信号数：{TOTAL_SIGNALS} | B2B相关：{B2B_COUNT}</div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="card">
+    <div class="section-title">今日概览</div>
+    <div class="summary-stats">
+      <div class="stat">
+        <div class="num">{TOTAL_SIGNALS}</div>
+        <div class="label">趋势信号总数</div>
+      </div>
+      <div class="stat">
+        <div class="num" style="color:#27ae60;">{B2B_RELEVANT}</div>
+        <div class="label">B2B相关信号</div>
+      </div>
+      <div class="stat">
+        <div class="num" style="color:#f5a623;">{B2B_POSSIBLE}</div>
+        <div class="label">B2B可能相关</div>
+      </div>
+      <div class="stat">
+        <div class="num" style="color:#e94560;">{NOISE_COUNT}</div>
+        <div class="label">噪声（已过滤）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP 5 OPPORTUNITIES -->
+  <div class="card">
+    <div class="section-title">Top 5 B2B选品机会</div>
+    <!-- Opportunity cards will be generated dynamically -->
+    <div class="opportunity high">
+      <div class="opp-header">
+        <h3>{OPP_PRODUCT_1}</h3>
+        <span class="score-badge high">{OPP_SCORE_1}/100</span>
+      </div>
+      <div class="field">
+        <span class="tag tag-signal">趋势信号</span>
+        <span class="field-value">{OPP_SIGNAL_1}</span>
+      </div>
+      <div class="field">
+        <span class="tag tag-motive">采购动机</span>
+        <span class="field-value">{OPP_MOTIVE_1}</span>
+      </div>
+      <div class="field">
+        <span class="tag tag-product">需求关键词</span>
+        <span class="field-value">{OPP_KEYWORDS_1}</span>
+      </div>
+      <div class="field">
+        <span class="tag tag-risk">风险评估</span>
+        <span class="field-value">{OPP_RISK_1}</span>
+      </div>
+      <div class="field">
+        <div class="field-label">市场初筛数据</div>
+        <div class="field-value">{OPP_DATA_1}</div>
+      </div>
+      <div class="next-step">
+        <strong>下一步：</strong>{OPP_NEXT_1}
+      </div>
+      <div class="data-gap">{OPP_GAP_1}</div>
+    </div>
+
+    <!-- Repeat for #2-#5 -->
+  </div>
+
+  <!-- SIGNALS DETAIL -->
+  <div class="card">
+    <div class="section-title">趋势信号详情</div>
+    <table>
+      <thead>
+        <tr><th>#</th><th>趋势关键词</th><th>流量</th><th>相关新闻</th><th>B2B相关性</th><th>噪声</th></tr>
+      </thead>
+      <tbody>
+        <!-- Generated from RSS data -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- DATA GAPS -->
+  <div class="card">
+    <div class="section-title">数据缺口清单</div>
+    <table>
+      <thead>
+        <tr><th>缺口项</th><th>影响维度</th><th>建议验证方式</th></tr>
+      </thead>
+      <tbody>
+        <!-- Listed from analysis -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- WEEKLY COMPARISON -->
+  <div class="card">
+    <div class="section-title">本周趋势对比（连续运行时自动生成）</div>
+    <p style="font-size:14px;color:#666;">需连续运行3天以上才会生成对比数据。</p>
+  </div>
+
+  <div class="footer">
+    <p>B2B Trend Scout v1.0 · 检测引擎：Google Trends RSS + Firecrawl MCP + multi-search-engine</p>
+    <p>报告生成时间：{DATE}</p>
+  </div>
+
+</div>
+</body>
+</html>
